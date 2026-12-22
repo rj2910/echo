@@ -28,4 +28,4 @@ packages = ["src/echo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["sim: needs the full MuJoCo model (set DAEDALUS_ROOT to a Daedalus checkout, or ECHO_MODEL)"]
+markers = ["sim: needs the full MuJoCo model (set ICARUS_ROOT to an icarus checkout, or ECHO_MODEL)"]

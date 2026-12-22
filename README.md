@@ -18,7 +18,7 @@ phone video → keypoints → retarget to the robot's joints → check on the fu
 | Piece | File | State |
 |---|---|---|
 | Motion clip format `echo.motion_clip` v1 | `src/echo/clip.py`, [docs/clip-format.md](docs/clip-format.md) | Works. Round-trips through .npz/.json; converts to theseus's MotionClip and from portal `motion.json` |
-| Robot joint table (names in spec order, limits) | `src/echo/robots/humanoid_streamlined.json`, `tools/sync_spec.py` | Generated from the Daedalus spec; CI fails if it goes stale |
+| Robot joint table (names in spec order, limits) | `src/echo/robots/humanoid_streamlined.json`, `tools/sync_spec.py` | Generated from the icarus v0.1.0 spec; CI fails if it goes stale or the tag moves |
 | Video → landmarks (MediaPipe Pose Landmarker heavy) | `src/echo/video.py`, `echo-landmarks`, `tools/fetch_model.py` | Works mechanically (mp4 → 33 world landmarks, gaps filled). Accuracy not yet measured: no real video tried |
 | Retargeting: 33 MediaPipe landmarks → 31 joints | `src/echo/retarget.py`, `echo-retarget` | Skeleton. Direction-matching IK on the MuJoCo model, clamped to the limits. Synthetic round trip within 0.002 rad |
 | Checker: limits and self-collisions on the full model | `src/echo/check.py`, `echo-check` | Works. Uses `scene.xml` with the model's own contact filters |
@@ -29,9 +29,10 @@ phone video → keypoints → retarget to the robot's joints → check on the fu
 
 ```bash
 uv venv --python 3.12 && uv pip install -e '.[test]'
-export DAEDALUS_ROOT=/path/to/Daedalus          # for sim/humanoid_streamlined/scene.xml
+git clone --branch v0.1.0 https://github.com/rj2910/icarus ../icarus   # the robot model, pinned to a release
+export ICARUS_ROOT=$PWD/../icarus                # icarus_description/mujoco/scene.xml
 .venv/bin/python -m pytest -q
-.venv/bin/echo-check --portal $DAEDALUS_ROOT/portal/public/capabilities/humanoid_streamlined/bow.motion.json
+.venv/bin/echo-check --portal tests/fixtures/bow.motion.json   # a Daedalus portal clip
 uv pip install -e '.[video]' && python tools/fetch_model.py       # mediapipe 1.5.0 (~65 MB with OpenCV) + the 30.7 MB model
 .venv/bin/echo-landmarks phone.mp4 -o phone.landmarks.npz
 .venv/bin/echo-retarget phone.landmarks.npz -o clip.npz --check  # landmarks: [T, 33, 3] MediaPipe world landmarks
@@ -44,7 +45,8 @@ python tools/render_clip.py clip.npz clip.mp4                     # look at it
 All 18 portal clips of `humanoid_streamlined` were checked (`echo-check --portal`). 10 pass. The other 8 go past the
 spec's limits: by at most 0.0031 rad (0.18 deg) in `arm_range`, `one_leg`, `squat`, `walk`, `walk_push` and `wave`,
 and by up to 0.17 rad in the two falls. These clips come from physics, and MuJoCo's soft limits give a little, so use
-`--limit-tol-deg` for them. `fall_side` also has the right thumb touching the left foot and the right shank. The
+`--limit-tol-deg` for them. `fall_side` also has the right thumb touching the left foot and the right shank, and, on icarus v0.1.0's newer leg
+parts, the left shank touching the right thigh (1.9 mm). The
 spec's limits and the MJCF's ranges agree for all 31 joints.
 
 Rendered with `tools/render_clip.py` and passed through `echo-landmarks`, the robot itself makes a poor subject.
@@ -70,7 +72,7 @@ it, as it should.
 7. **Imitation policy (BeyondMimic recipe)** trained in knossos on echo's clips; echo prepares and checks the motions.
 8. **LeRobot.** Load the export with `lerobot.datasets.LeRobotDataset` (needs lerobot + torch). Add the source video as a
    `video` feature. Record real teleop / robot episodes once the robot exists.
-9. When icarus and minos are published: take the model and joint table from them instead of a Daedalus checkout.
+9. If minos takes over the clip schema, read the joint table from there as well.
 
 ### Pose models
 
@@ -85,10 +87,9 @@ Use only free, openly licensed models. Ask the owner before any download, and gi
 ## Where it came from
 
 Nothing was carried over from Daedalus, because Daedalus had no retargeting, video or mimic-motion code. Every
-`mimic` in Daedalus is a coupled URDF/MJCF joint. From Daedalus, echo only reads:
-- the robot spec, to make its joint table;
-- the MuJoCo model, at run time;
-- the portal's motion clips, through an importer, plus one clip copied in as a test fixture.
+`mimic` in Daedalus is a coupled URDF/MJCF joint. The robot itself comes from [icarus](https://github.com/rj2910/icarus) v0.1.0 (commit 4bab530): the spec makes the
+joint table, and `icarus_description/mujoco/scene.xml` is loaded at run time. From Daedalus, echo only reads the
+portal's motion clips, through an importer, plus one clip copied in as a test fixture.
 
 ## Licence
 

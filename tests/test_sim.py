@@ -1,4 +1,4 @@
-"""Tests on the full MuJoCo model (marker `sim`; skipped without DAEDALUS_ROOT / ECHO_MODEL)."""
+"""Tests on the full MuJoCo model (marker `sim`; skipped without ICARUS_ROOT / ECHO_MODEL)."""
 import numpy as np
 import pytest
 
