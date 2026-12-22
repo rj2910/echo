@@ -5,27 +5,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The robot spec and the full MuJoCo model live in Daedalus (later: minos and icarus). Sparse checkout of
-      # just those two folders; no GPU, no pose model, nothing large.
+      # The robot spec and the full MuJoCo model come from icarus, pinned to a release tag (v0.1.0 = commit 4bab530).
+      # tools/sync_spec.py --check fails if the tag moves away from the commit recorded in the joint table.
       - uses: actions/checkout@v4
         with:
-          repository: rj2910/Daedalus
-          ref: claude/streamlined-strength-pages-256158
-          path: daedalus
-          sparse-checkout: |
-            sim/humanoid_streamlined
-            spec/examples
+          repository: rj2910/icarus
+          ref: v0.1.0
+          path: icarus
+          sparse-checkout: icarus_description
       - uses: astral-sh/setup-uv@v5
       - run: uv venv --python 3.12 && uv pip install -e '.[test]'
-      - name: vendored joint table matches the spec
-        run: .venv/bin/python tools/sync_spec.py --daedalus daedalus --check
+      - name: vendored joint table matches the icarus spec
+        run: .venv/bin/python tools/sync_spec.py --icarus icarus --check
       - name: tests (the full model included)
         run: .venv/bin/python -m pytest -q
         env:
-          DAEDALUS_ROOT: ${{ github.workspace }}/daedalus
+          ICARUS_ROOT: ${{ github.workspace }}/icarus
       - name: smoke test, a tiny synthetic clip through the command-line tools
         env:
-          DAEDALUS_ROOT: ${{ github.workspace }}/daedalus
+          ICARUS_ROOT: ${{ github.workspace }}/icarus
         run: |
           .venv/bin/python -c "from echo import synthetic_clip; synthetic_clip().save('synthetic.npz')"
           .venv/bin/echo-check synthetic.npz --json check.json

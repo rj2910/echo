@@ -1,10 +1,11 @@
 {
  "robot": "humanoid_streamlined",
  "source": {
-  "repo": "rj2910/Daedalus",
-  "path": "spec/examples/humanoid_streamlined.robot.json",
-  "commit": "622f0b51ab414a6a31d0fbbb2b6d4302d6a15cfc",
-  "sha256": "5bdd4550d2f804e421063c1444d61dcda67bba25d7535e9a1e68668117e03e5d"
+  "repo": "rj2910/icarus",
+  "path": "icarus_description/spec/humanoid_streamlined.robot.json",
+  "tag": "v0.1.0",
+  "commit": "4bab530aba3f3b7a038dc405035668d5503fea0c",
+  "sha256": "dd4137062eb85ef2aa9e66e2334155aa428bbd85d6123bb8056260e114490f3c"
  },
  "root_body": "pelvis",
  "joints": [

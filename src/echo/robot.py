@@ -32,15 +32,18 @@ def load_robot(robot: str = "humanoid_streamlined") -> RobotTable:
 
 
 def model_path(robot: str = "humanoid_streamlined", explicit: str | os.PathLike | None = None) -> Path:
-    """The full MuJoCo scene: an explicit path, else $ECHO_MODEL, else $DAEDALUS_ROOT/sim/<robot>/scene.xml."""
+    """The full MuJoCo scene: an explicit path, else $ECHO_MODEL, else
+    $ICARUS_ROOT/icarus_description/mujoco/scene.xml (an icarus checkout at a release tag: v0.1.0 today)."""
     if explicit:
         return Path(explicit)
     if os.environ.get("ECHO_MODEL"):
         return Path(os.environ["ECHO_MODEL"])
-    root = os.environ.get("DAEDALUS_ROOT")
+    root = os.environ.get("ICARUS_ROOT")
     if not root:
-        raise FileNotFoundError("no model: pass --model, or set ECHO_MODEL or DAEDALUS_ROOT (a Daedalus checkout)")
-    return Path(root) / "sim" / robot / "scene.xml"
+        raise FileNotFoundError("no model: pass --model, or set ECHO_MODEL or ICARUS_ROOT (an icarus checkout)")
+    if robot != "humanoid_streamlined":
+        raise FileNotFoundError(f"icarus has no model for {robot!r}: pass --model or set ECHO_MODEL")
+    return Path(root) / "icarus_description" / "mujoco" / "scene.xml"
 
 
 def load_model(robot: str = "humanoid_streamlined", explicit: str | os.PathLike | None = None, memory_mb: int = 256):
