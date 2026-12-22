@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The robot spec and the full MuJoCo model live in Daedalus (later: minos and icarus). Sparse checkout of
+      # just those two folders; no GPU, no pose model, nothing large.
+      - uses: actions/checkout@v4
+        with:
+          repository: rj2910/Daedalus
+          ref: claude/streamlined-strength-pages-256158
+          path: daedalus
+          sparse-checkout: |
+            sim/humanoid_streamlined
+            spec/examples
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv --python 3.12 && uv pip install -e '.[test]'
+      - name: vendored joint table matches the spec
+        run: .venv/bin/python tools/sync_spec.py --daedalus daedalus --check
+      - name: tests (the full model included)
+        run: .venv/bin/python -m pytest -q
+        env:
+          DAEDALUS_ROOT: ${{ github.workspace }}/daedalus
+      - name: smoke test, a tiny synthetic clip through the command-line tools
+        env:
+          DAEDALUS_ROOT: ${{ github.workspace }}/daedalus
+        run: |
+          .venv/bin/python -c "from echo import synthetic_clip; synthetic_clip().save('synthetic.npz')"
+          .venv/bin/echo-check synthetic.npz --json check.json
+          .venv/bin/echo-lerobot ds synthetic.npz --task "squat and wave"
+          test -f ds/meta/info.json && test -f ds/data/chunk-000/file-000.parquet

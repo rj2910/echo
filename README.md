@@ -1,0 +1,81 @@
+# echo
+
+> [!NOTE]
+> **Simulation only. Nothing has been built.** `humanoid_streamlined` (1320 mm, 31 body joints) exists only as a
+> design and a MuJoCo model. echo has not yet seen a real phone video: every test uses synthetic or simulated motion.
+
+**Echo, the nymph who repeats what she hears. The robot watches a person and does it back.**
+
+echo is the data layer (layer 7) of the Daedalus family, indexed by [ariadne](https://github.com/rj2910/ariadne):
+
+```
+phone video → keypoints → retarget to the robot's joints → check on the full model → clip → theseus MIMIC / knossos training
+                                                                                      └→ LeRobot dataset
+```
+
+## What is here (v0.1.0)
+
+| Piece | File | State |
+|---|---|---|
+| Motion clip format `echo.motion_clip` v1 | `src/echo/clip.py`, [docs/clip-format.md](docs/clip-format.md) | Works. Round-trips through .npz/.json; converts to theseus's MotionClip and from portal `motion.json` |
+| Robot joint table (names in spec order, limits) | `src/echo/robots/humanoid_streamlined.json`, `tools/sync_spec.py` | Generated from the Daedalus spec; CI fails if it goes stale |
+| Retargeting: 33 MediaPipe landmarks → 31 joints | `src/echo/retarget.py`, `echo-retarget` | Skeleton. Direction-matching IK on the MuJoCo model, clamped to the limits. Synthetic round trip within 0.002 rad |
+| Checker: limits and self-collisions on the full model | `src/echo/check.py`, `echo-check` | Works. Uses `scene.xml` with the model's own contact filters |
+| LeRobot v3.0 export | `src/echo/lerobot.py`, `echo-lerobot` | Stub. Written from LeRobot's source (cited in the file) but not yet loaded back with LeRobot |
+| CI | `.github/workflows/ci.yml` | CPU only: the spec check, pytest (full model included) and a smoke run on a tiny synthetic clip |
+
+## Quick start
+
+```bash
+uv venv --python 3.12 && uv pip install -e '.[test]'
+export DAEDALUS_ROOT=/path/to/Daedalus          # for sim/humanoid_streamlined/scene.xml
+.venv/bin/python -m pytest -q
+.venv/bin/echo-check --portal $DAEDALUS_ROOT/portal/public/capabilities/humanoid_streamlined/bow.motion.json
+.venv/bin/echo-retarget landmarks.npz -o clip.npz --check     # landmarks: [T, 33, 3] MediaPipe world landmarks
+.venv/bin/echo-lerobot dataset/ clip.npz --task "wave"
+```
+
+## Found on the way
+
+All 18 portal clips of `humanoid_streamlined` were checked (`echo-check --portal`). 10 pass. The other 8 go past the
+spec's limits: by at most 0.0031 rad (0.18 deg) in `arm_range`, `one_leg`, `squat`, `walk`, `walk_push` and `wave`,
+and by up to 0.17 rad in the two falls. These clips come from physics, and MuJoCo's soft limits give a little, so use
+`--limit-tol-deg` for them. `fall_side` also has the right thumb touching the left foot and the right shank. The
+spec's limits and the MJCF's ranges agree for all 31 joints.
+
+## Still to build
+
+1. **Video → landmarks.** No pose model is downloaded or run yet. Candidates below; each download needs the owner's yes.
+2. **Travel and contacts.** MediaPipe world landmarks are centred on the hips, so a clip doesn't move across the floor yet.
+   Needs image landmarks plus camera intrinsics, or a ground-contact solve. Foot-skate clean-up is also still to do.
+3. **Wrists, hands, head pitch calibration.** Wrist joints hold 0. Fingers are out of scope. The MediaPipe axis signs
+   in `mediapipe_to_world` are read from MediaPipe's docs: check them on a real recording.
+4. **Filtering.** Only a visibility threshold so far. Needs temporal smoothing (One Euro, or a Savitzky-Golay filter) and outlier rejection.
+5. **Dynamics.** The checker is kinematic. Next: play the clip through theseus's MIMIC on the MuJoCo backend, and
+   check torque and speed against the motor limits.
+6. **Imitation policy (BeyondMimic recipe)** trained in knossos on echo's clips; echo prepares and checks the motions.
+7. **LeRobot.** Load the export with `lerobot.datasets.LeRobotDataset` (needs lerobot + torch). Add the source video as a
+   `video` feature. Record real teleop / robot episodes once the robot exists.
+8. When icarus and minos are published: take the model and joint table from them instead of a Daedalus checkout.
+
+### Pose models (none downloaded)
+
+Use only free, openly licensed models. Ask the owner before any download, and give its size and licence.
+
+| Model | Output | Licence | Note |
+|---|---|---|---|
+| MediaPipe Pose Landmarker (lite / full / heavy) | 33 landmarks, 2D + 3D world | Apache-2.0 (framework); check the model card before downloading | The format echo's retargeting reads. Small files: single-digit to tens of MB |
+| RTMPose / RTMW (MMPose) | 2D keypoints (COCO 17 / whole body) | Apache-2.0 | Needs a 2D→3D lift |
+| SMPL / SMPL-X body models | Mesh + joints | **Non-commercial licence** | Not open: echo does not depend on SMPL |
+
+## Where it came from
+
+Nothing was carried over from Daedalus, because Daedalus had no retargeting, video or mimic-motion code. Every
+`mimic` in Daedalus is a coupled URDF/MJCF joint. From Daedalus, echo only reads:
+- the robot spec, to make its joint table;
+- the MuJoCo model, at run time;
+- the portal's motion clips, through an importer, plus one clip copied in as a test fixture.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
