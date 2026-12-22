@@ -10,12 +10,14 @@ dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 sim = ["mujoco==4.1.0"]
 lerobot = ["pyarrow>=15", "pandas>=2"]
+video = ["mediapipe==1.5.0"]
 test = ["pytest>=8", "mujoco==4.1.0", "pyarrow>=15", "pandas>=2"]
 
 [project.scripts]
 echo-check = "echo.check:main"
 echo-retarget = "echo.cli:retarget_main"
 echo-lerobot = "echo.lerobot:main"
+echo-landmarks = "echo.video:main"
 
 [build-system]
 requires = ["hatchling"]
