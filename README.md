@@ -45,7 +45,9 @@ spec's limits and the MJCF's ranges agree for all 31 joints.
 
 ## Still to build
 
-1. **Video → landmarks.** No pose model is downloaded or run yet. Candidates below; each download needs the owner's yes.
+1. **Video → landmarks.** The MediaPipe Pose Landmarker heavy model can be fetched with `tools/fetch_model.py`
+   (30.7 MB, Apache-2.0, checksum recorded; not committed). Running it needs the `mediapipe` Python package, which isn't
+   installed yet.
 2. **Travel and contacts.** MediaPipe world landmarks are centred on the hips, so a clip doesn't move across the floor yet.
    Needs image landmarks plus camera intrinsics, or a ground-contact solve. Foot-skate clean-up is also still to do.
 3. **Wrists, hands, head pitch calibration.** Wrist joints hold 0. Fingers are out of scope. The MediaPipe axis signs
@@ -58,13 +60,13 @@ spec's limits and the MJCF's ranges agree for all 31 joints.
    `video` feature. Record real teleop / robot episodes once the robot exists.
 8. When icarus and minos are published: take the model and joint table from them instead of a Daedalus checkout.
 
-### Pose models (none downloaded)
+### Pose models
 
 Use only free, openly licensed models. Ask the owner before any download, and give its size and licence.
 
 | Model | Output | Licence | Note |
 |---|---|---|---|
-| MediaPipe Pose Landmarker (lite / full / heavy) | 33 landmarks, 2D + 3D world | Apache-2.0 (framework); check the model card before downloading | The format echo's retargeting reads. Small files: single-digit to tens of MB |
+| MediaPipe Pose Landmarker (lite 5.8 MB / full 9.4 MB / heavy 30.7 MB) | 33 landmarks, 2D + 3D world (m, hip-centred) | Apache-2.0 (model cards) | The format echo's retargeting reads. Heavy is the one in use (`tools/fetch_model.py`). Out of scope per the card: surveillance, several people, over 4 m away |
 | RTMPose / RTMW (MMPose) | 2D keypoints (COCO 17 / whole body) | Apache-2.0 | Needs a 2D→3D lift |
 | SMPL / SMPL-X body models | Mesh + joints | **Non-commercial licence** | Not open: echo does not depend on SMPL |
 

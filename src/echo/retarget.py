@@ -36,7 +36,8 @@ LM = dict(nose=0, ear_l=7, ear_r=8, shoulder_l=11, shoulder_r=12, elbow_l=13, el
 def mediapipe_to_world(p: np.ndarray) -> np.ndarray:
     """MediaPipe world landmarks (x: image right, y: image down, z: away from the camera, metres, origin between the
     hips) -> Z up, right-handed. For a person facing the camera this gives x forward, y to their left.
-    ASSUMPTION to verify on a real recording: the axis signs above are read from MediaPipe's docs, not measured."""
+    ASSUMPTION to verify on a real recording: MediaPipe's docs give the origin (hip midpoint) and units (m) but not the
+    axis signs; these follow its image convention (x right, y down, z depth)."""
     p = np.asarray(p, float)
     return np.stack([-p[..., 2], p[..., 0], -p[..., 1]], axis=-1)
 
