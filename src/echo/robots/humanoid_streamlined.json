@@ -3,9 +3,9 @@
  "source": {
   "repo": "rj2910/icarus",
   "path": "icarus_description/spec/humanoid_streamlined.robot.json",
-  "tag": "v0.1.0",
-  "commit": "4bab530aba3f3b7a038dc405035668d5503fea0c",
-  "sha256": "dd4137062eb85ef2aa9e66e2334155aa428bbd85d6123bb8056260e114490f3c"
+  "tag": "v0.3.0",
+  "commit": "df1237a07e9d918ddbf9c64f365b4d54c55d4f06",
+  "sha256": "96f5f655ce2b3dbd36c81967b5385a124fa8a0f15bc831879859f29dc7756a73"
  },
  "root_body": "pelvis",
  "joints": [
