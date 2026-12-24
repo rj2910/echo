@@ -33,7 +33,7 @@ def load_robot(robot: str = "humanoid_streamlined") -> RobotTable:
 
 def model_path(robot: str = "humanoid_streamlined", explicit: str | os.PathLike | None = None) -> Path:
     """The full MuJoCo scene: an explicit path, else $ECHO_MODEL, else
-    $ICARUS_ROOT/icarus_description/mujoco/scene.xml (an icarus checkout at a release tag: v0.3.0 today)."""
+    $ICARUS_ROOT/icarus_description/mujoco/scene.xml (an icarus checkout at a release tag: v0.4.0 today)."""
     if explicit:
         return Path(explicit)
     if os.environ.get("ECHO_MODEL"):

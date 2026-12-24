@@ -18,7 +18,7 @@ phone video → keypoints → retarget to the robot's joints → check on the fu
 | Piece | File | State |
 |---|---|---|
 | Motion clip format `echo.motion_clip` v1 | `src/echo/clip.py`, [docs/clip-format.md](docs/clip-format.md) | Works. Round-trips through .npz/.json; converts to theseus's MotionClip and from portal `motion.json` |
-| Robot joint table (names in spec order, limits) | `src/echo/robots/humanoid_streamlined.json`, `tools/sync_spec.py` | Generated from the icarus v0.3.0 spec; CI fails if it goes stale or the tag moves |
+| Robot joint table (names in spec order, limits) | `src/echo/robots/humanoid_streamlined.json`, `tools/sync_spec.py` | Generated from the icarus v0.4.0 spec; CI fails if it goes stale or the tag moves |
 | Video → landmarks (MediaPipe Pose Landmarker heavy) | `src/echo/video.py`, `echo-landmarks`, `tools/fetch_model.py` | Works mechanically (mp4 → 33 world landmarks, gaps filled). Accuracy not yet measured: no real video tried |
 | Retargeting: 33 MediaPipe landmarks → 31 joints | `src/echo/retarget.py`, `echo-retarget` | Skeleton. Direction-matching IK on the MuJoCo model, clamped to the limits. Synthetic round trip within 0.002 rad |
 | Checker: limits and self-collisions on the full model | `src/echo/check.py`, `echo-check` | Works. Uses `scene.xml` with the model's own contact filters |
@@ -29,7 +29,7 @@ phone video → keypoints → retarget to the robot's joints → check on the fu
 
 ```bash
 uv venv --python 3.12 && uv pip install -e '.[test]'
-git clone --branch v0.3.0 https://github.com/rj2910/icarus ../icarus   # the robot model, pinned to a release
+git clone --branch v0.4.0 https://github.com/rj2910/icarus ../icarus   # the robot model, pinned to a release
 export ICARUS_ROOT=$PWD/../icarus                # icarus_description/mujoco/scene.xml
 .venv/bin/python -m pytest -q
 .venv/bin/echo-check --portal tests/fixtures/bow.motion.json   # a Daedalus portal clip
@@ -46,7 +46,7 @@ All 18 portal clips of `humanoid_streamlined` were checked (`echo-check --portal
 spec's limits: by at most 0.0031 rad (0.18 deg) in `arm_range`, `one_leg`, `squat`, `walk`, `walk_push` and `wave`,
 and by up to 0.17 rad in the two falls. These clips come from physics, and MuJoCo's soft limits give a little, so use
 `--limit-tol-deg` for them. `fall_side` also has the right thumb touching the left foot and the right shank, and the left shank going into the right
-thigh: 1.9 mm on icarus v0.1.0, 4.0 mm on v0.3.0, whose shanks gained drawn shin covers. The
+thigh: 1.9 mm on icarus v0.1.0, 4.0 mm on v0.3.0 and v0.4.0, whose shanks gained drawn shin covers. The
 spec's limits and the MJCF's ranges agree for all 31 joints.
 
 Rendered with `tools/render_clip.py` and passed through `echo-landmarks`, the robot itself makes a poor subject.
@@ -87,7 +87,7 @@ Use only free, openly licensed models. Ask the owner before any download, and gi
 ## Where it came from
 
 Nothing was carried over from Daedalus, because Daedalus had no retargeting, video or mimic-motion code. Every
-`mimic` in Daedalus is a coupled URDF/MJCF joint. The robot itself comes from [icarus](https://github.com/rj2910/icarus) v0.3.0 (commit df1237a): the spec makes the
+`mimic` in Daedalus is a coupled URDF/MJCF joint. The robot itself comes from [icarus](https://github.com/rj2910/icarus) v0.4.0 (commit 49c8baf): the spec makes the
 joint table, and `icarus_description/mujoco/scene.xml` is loaded at run time. From Daedalus, echo only reads the
 portal's motion clips, through an importer, plus one clip copied in as a test fixture.
 
