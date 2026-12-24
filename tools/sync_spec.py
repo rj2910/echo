@@ -2,7 +2,7 @@
 
     python tools/sync_spec.py --icarus /path/to/icarus [--robot humanoid_streamlined] [--check]
 
-The checkout must be at a tagged release (icarus v0.3.0 = commit df1237a today): the tag and commit are recorded, and
+The checkout must be at a tagged release (icarus v0.4.0 = commit 49c8baf today): the tag and commit are recorded, and
 CI checks the same tag out. Keeps the 31 body joints (fingers and thumbs are left out: video gives no reliable finger
 angles), in the spec's order, with their axes and limits. --check exits 1 if the vendored table is stale or came from
 another icarus commit.
